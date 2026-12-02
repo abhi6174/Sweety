@@ -32,13 +32,15 @@ cd backend && npm install
 cd ../frontend && npm install
 ```
 
-### 2. Set Up the Database
+### 2. Set Up & Seed the Database
 
 ```bash
 cp .env.example .env
 cp backend/.env.example backend/.env
 docker compose up -d postgres
-cd backend && npm run migrate
+cd backend
+npm run migrate
+npm run seed          # Optional: creates demo@sweety.app / demo1234 with sample readings
 ```
 
 ### 3. Run the Server & Client
@@ -76,7 +78,14 @@ npm run build
 - **Monthly Trend Chart (Recharts)**: `GlucoseChart.tsx` on `ReportsPage` plots chronological Month-to-Date readings with a custom tooltip showing date, meal slot label, and `mg/dl` value (and an empty state when no readings exist).
 - **Frontend Component Tests**: `ReadingFormModal.test.tsx` tests required/range/integer/future-date validation errors, valid `{ reading_date, slot, value }` submission, and edit pre-filling using Vitest + React Testing Library.
 
-## Assumptions & Security Notes
+## Notes
 
+### Assumptions
 - **JWT Storage**: The JWT is stored in `localStorage` for simplicity in this assignment. A production deployment should store session tokens in `HttpOnly`, `Secure`, `SameSite` cookies to mitigate XSS token theft.
 - **Timezone & Dates**: Reading `DATE` columns override `pg` OID `1082` to return raw `'YYYY-MM-DD'` strings; report period boundaries use pure UTC calendar arithmetic (`Date.UTC`), and future-date checks compare against the server/browser local calendar date.
+
+### What I'd Improve With More Time
+- Move JWT authentication to `HttpOnly`, `Secure`, `SameSite` cookies with short-lived access tokens and refresh token rotation.
+- Add rate limiting (`express-rate-limit`) on auth endpoints (`/api/auth/login`, `/api/auth/register`).
+- Support custom target glucose ranges per user, CSV/PDF report export, and visual in-range vs. out-of-range thresholds on the trend chart.
+- Add Playwright end-to-end tests covering full browser flows alongside the unit and API suites.
