@@ -10,6 +10,7 @@
     "start": "node dist/src/index.js",
     "typecheck": "tsc --noEmit",
     "migrate": "tsx db/migrate.ts",
+    "seed": "tsx db/seed.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },
